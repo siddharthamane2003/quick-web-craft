@@ -1,0 +1,126 @@
+# detailed_code_explanations.md
+
+This document explains every code file in your project one by one.
+
+---
+
+## Backend Files
+
+### [backend/controllers/Category.js](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Category.js)
+**Purpose:** Manages categories for the website blocks.
+**Explanation:**
+- [addCategory](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Category.js#3-40): Creates a new category (e.g., "Headers") with subcategories.
+- [getCategories](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Category.js#41-51): Fetches all available categories.
+- [getSubcategoriesByCategory](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Category.js#53-85): Finds subcategories for a specific category name (used when filtering blocks).
+- [addSubcategory](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Category.js#87-108) / [addSubclassification](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Category.js#110-144): Allows adding more specific detail levels to the hierarchy.
+
+### [backend/controllers/Feedback.js](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Feedback.js)
+**Purpose:** Handles user feedback submissions.
+**Explanation:**
+- [addFeedback](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Feedback.js#3-24): Receives rating, improvement suggestions, and bug reports from the user and saves them to the database.
+
+### [backend/controllers/Block.js](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Block.js)
+**Purpose:** Manages the library of building blocks (the UI elements users drag and drop).
+**Explanation:**
+- [addBlock](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Block.js#5-40): Admin function to save a new UI component into the database.
+- [deleteBlock](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Block.js#41-67): Removes a block.
+- [getAllBlocks](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Block.js#68-83): Fetches everything.
+- [getAllBlocksBycategoryName](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Block.js#84-129): Smart filtering. It looks up a Category by name, then finds all blocks that belong to it.
+- [updateBlock](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Block.js#166-192): Edits an existing block's HTML or properties.
+
+### [backend/controllers/Site.js](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Site.js)
+**Purpose:** The core logic for saving and loading user websites.
+**Explanation:**
+- [sites](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Site.js#4-30): Lists all websites belonging to a specific user.
+- `createsite`: Initializes a new project with a name and subdomain.
+- [site](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Site.js#129-157): Gets details of a single site.
+- [updateproject](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Site.js#204-224): **Crucial Function**. It saves the [project](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Site.js#225-249) JSON (the entire design/canvas state) to the database so work isn't lost.
+- [projectload](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Site.js#225-249): Retrieves that saved JSON so the editor can redraw the website.
+- [sitesbysubdomain](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Site.js#250-278): Used by the published view to find which site to show based on the URL.
+
+### [backend/controllers/User.js](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/User.js)
+**Purpose:** Handles User Authentication.
+**Explanation:**
+- [checkuser](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/User.js#5318-5346): Verifies email/password during login.
+- [createuser](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/User.js#5347-5377): Registers a new account.
+- [fetchuser](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/User.js#5378-5400): Gets user profile details.
+- [updateuser](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/User.js#5402-5423): Updates profile info.
+
+### [backend/models/User.js](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/models/User.js)
+**Purpose:** Database Schema for Users.
+**Explanation:** Defines that a user has [name](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Site.js#76-97), `email`, `password`, etc.
+
+### [backend/models/Site.js](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/models/Site.js)
+**Purpose:** Database Schema for Projects.
+**Explanation:**
+- `canvasdata`: Stores the visual layout.
+- [subdomain](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Site.js#159-180): The unique URL part (e.g., `mysite` in `mysite.toggl.site`).
+
+### [backend/models/Block.js](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/models/Block.js)
+**Purpose:** Database Schema for UI Blocks.
+**Explanation:** Stores the HTML `content` and [category](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Category.js#87-108) links for each drag-and-drop element.
+
+### [backend/api/index.js](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/api/index.js)
+**Purpose:** The main server entry point.
+**Explanation:**
+- Sets up Express server.
+- Connects to MongoDB.
+- Maps all the URLs (routes) to the functions listed above.
+
+## Frontend Files
+
+### Global Configuration
+- **[frontend/src/index.js](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/frontend/src/index.js)**: The boot file. Finds `<div id="root">` and injects the React App.
+- **[frontend/src/App.js](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/frontend/src/App.js)**: The Router. Decides if we show the *Editor*, the *Dashboard*, or a *Published User Site* (based on subdomain).
+
+### Core Features (Pages)
+
+#### [frontend/src/Landing/index.js](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/frontend/src/Landing/index.js)
+**Purpose:** Marketing / Home Page.
+**What it does:**
+- Shows "Trending Templates" and "Testimonials".
+- Has a "Get Started" button that goes to `/signup`.
+
+#### [frontend/src/AccountAccess/index.js](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/frontend/src/AccountAccess/index.js)
+**Purpose:** Login & Signup.
+**What it does:**
+- Uses **Google Sign-In**.
+- Checks if the user exists in the backend.
+- If new, creates a user. If existing, logs them in.
+
+#### [frontend/src/Projects/index.js](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/frontend/src/Projects/index.js)
+**Purpose:** Dashboard.
+**What it does:**
+- Lists all websites a user has created.
+- [ProjectModal](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/frontend/src/Projects/index.js#13-129): Popup to name your new site.
+- [createSite](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/frontend/src/Projects/index.js#190-213): Calls API to create a blank project.
+
+#### [frontend/src/editor/index.js](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/frontend/src/editor/index.js)
+**Purpose:** The Site Builder.
+**What it does:**
+- Layouts the editor: Navbar (top), Menu (left), Canvas (middle).
+- Initialize **GrapesJS** (logic handled in Modules).
+
+### Editor Components
+
+#### [frontend/src/editor/Modules/Grapesjs.js](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/frontend/src/editor/Modules/Grapesjs.js)
+**Purpose:** Editor Core Logic.
+**What it does:**
+- Connects React to the **GrapesJS** library (which powers the drag-and-drop).
+- [FetchSiteData](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/frontend/src/editor/Modules/Grapesjs.js#27-42): Loads the saved design from MongoDB.
+- [TriggerComponentClick](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/frontend/src/editor/Modules/Grapesjs.js#6-26): Listens for clicks on elements to show the correct settings panel (Style vs Layer).
+
+#### [frontend/src/editor/Components/PublishModal.js](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/frontend/src/editor/Components/PublishModal.js)
+**Purpose:** The "Publish" Popup.
+**What it does:**
+- Asks user for a subdomain (e.g., `mysite`).
+- Checks validation (regex).
+- Calls [updatesubdomain](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/Site.js#159-180) API to publish the site live.
+
+#### [frontend/src/editor/Components/Element.js](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/frontend/src/editor/Components/Element.js) & [Layer.js](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/frontend/src/editor/Components/Layer.js)
+**Purpose:** UI helpers.
+**What they do:**
+- Manage determining which element is active/selected in the editor.
+
+
+

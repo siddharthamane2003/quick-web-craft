@@ -1,0 +1,147 @@
+# MERN Stack Project Guide: Website Builder
+
+Welcome to your MERN stack project guide! This document explains everything you need to know about this project in very simple language.
+
+---
+
+## 1. What is this project? (Simple Explanation)
+
+Imagine you want to build a website, but you don't know how to code. You would use a tool like **Wix** or **Squarespace** where you can drag and drop buttons, images, and text to make your own site.
+
+**This project is a mini version of Wix.**
+
+It is a **Website Builder**.
+- Users can **sign up and log in**.
+- They can **create a new project** (a new website).
+- They enter an **Editor** where they can see blocks (like headers, features, footers).
+- They can **drag and drop** these blocks to build their page.
+- Finally, they can **publish** their website so others can see it (on a subdomain like `mysite.toggl.site`).
+
+---
+
+## 2. Overall Architecture (How it works)
+
+This project uses the **MERN Stack**:
+- **M** - **MongoDB** (Database): The "Memory". It stores all user data and website designs.
+- **E** - **Express** (Backend Framework): The "Manager". It runs the server and handles logic.
+- **R** - **React** (Frontend): The "Face". It's what you see and click on the screen.
+- **N** - **Node.js** (Runtime): The "Engine". It allows JavaScript to run outside the browser to power the backend.
+
+### Architecture Diagram
+
+```mermaid
+graph TD
+    User((User)) -->|Browser| React["Frontend (React)"]
+    React -->|"API Request (JSON)"| Express["Backend (Node/Express)"]
+    Express -->|"Read/Write Data"| MongoDB[("Database (MongoDB)")]
+    MongoDB -->|"Return Data"| Express
+    Express -->|"Response (JSON)"| React
+    React -->|"Show UI"| User
+```
+
+### Communication Flow
+1.  **Frontend (React)**: The user clicks "Save Website". React sends a message (API Request) to the Backend.
+2.  **Backend (Express)**: The backend receives the message. It checks if the user is allowed to save. Then it tells the Database to save the new design.
+3.  **Database (MongoDB)**: The database writes the data permanently on the hard drive.
+4.  **Confirm**: MongoDB says "Done!" to Express. Express says "Success!" to React. React shows a "Saved Successfully" notification to the user.
+
+---
+
+## 3. Project Flow
+
+### What happens when a user opens the website?
+1.  **Frontend Loads**: The browser downloads the `index.html` and the React code (`bundle.js`) from the server.
+2.  **Router Decides Page**: The code look at the URL.
+    - If it's `localhost:3000/login`, it shows the Login screens.
+    - If it's `mysite.toggl.site`, it detects a subdomain (like `mysite`) and asks the backend: "Hey, give me the website data for `mysite`".
+3.  **Render**: React takes the data and draws the website on the screen.
+
+### What happens when a user clicks "Login"?
+1.  **Form Submit**: User enters email/password. React collects this text.
+2.  **API Call**: React uses a function (like [fetch](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/User.js#5378-5400) or `axios`) to send this data to `http://localhost:8080/checkuser`.
+3.  **Backend Processing**:
+    - Express sees a request at `/checkuser`.
+    - It runs the [checkuser](file:///c:/Users/DELL/Desktop/Mern%20Stack%20Project/backend/controllers/User.js#5318-5346) controller function.
+    - This function checks MongoDB: "Does this email exist? Is the password correct?"
+4.  **Response**:
+    - If yes, Backend sends back "OK" and user details.
+    - React saves this user info and redirects the user to the Dashboard.
+
+---
+
+## 4. Explained: Folders and Files
+
+### Frontend (`/frontend`)
+This is the code that runs in the user's browser.
+
+-   **`frontend/src/index.js`**: The **Entry Point**. This is the very first file that runs. It finds the `<div id="root">` in your HTML and tells React to "put the whole app inside this box". It also sets up providers (like Google Login).
+-   **`frontend/src/App.js`**: The **Traffic Controller**. It defines the **Routes**. It says: "If URL is `/editor`, show the Editor component. If URL is `/login`, show Login component." It handles the logic for subdomains too (showing a published site vs the main app).
+-   **`frontend/src/api/`**: Likely contains helper functions to talk to the backend (e.g., `axios.get('/api/users')`). instead of writing `fetch` everywhere.
+-   **`frontend/src/components/`**: Reusable building blocks. For example:
+    -   `Navbar.jsx`: The top bar with logo and links.
+    -   `Button.jsx`: A styled button used everywhere.
+-   **`frontend/src/Pages/`**: Full pages.
+    -   `Projects`: Shows the list of user's websites.
+    -   `ManageBlock`: Admin page to add new building blocks to the system.
+-   **`frontend/src/editor/`**: The heart of your project! This folder likely contains the complex code for the drag-and-drop website builder interface.
+-   **`frontend/src/Landing/`**: The home page of your app (where you sell the product).
+
+### Backend (`/backend`)
+This is the code that runs on the server (the cloud).
+
+-   **`backend/api/index.js`**: The **Server Starter**. It creates the Express app, connects to the database (`dbConnect()`), and lists all the "Rules" (Routes). It says "When someone visits `/checkuser`, run the `checkuser` function." Finally, it starts listening on port 8080.
+-   **`backend/config/database.js`**: The **Database Connector**. It's a simple script that uses `mongoose.connect` to log into your MongoDB cluster.
+-   **`backend/models/`**: The **Blueprints**. These files define what your data looks like.
+    -   `User.js`: Defines that a User has an `email`, `name`, `password`.
+    -   `Site.js`: Defines that a Site has a `name`, `subdomain`, and `canvasdata` (the design).
+    -   `Block.js`: Defines a building block (like a "Hero Section") stored in the library.
+-   **`backend/controllers/`**: The **Brain / Logic**.
+    -   `User.js`: Contains functions like `createuser` (save new user to DB) and `checkuser` (login logic).
+    -   `Site.js`: Contains logic to create sites, save changes (`updateproject`), and load sites (`projectload`).
+    -   `Block.js`: Logic to add/remove blocks from the global library.
+
+---
+
+## 5. Important Concepts (Simple English)
+
+**What is React?**
+It's a library for building User Interfaces (UI). Instead of writing messy HTML strings, you build "Components" (like Lego blocks) that update themselves automatically when data changes.
+
+**What is Express?**
+It's a framework for Node.js. It simplifies building a server. Without it, writing a server in raw Node.js is hard. Express makes it easy to say "If user goes here, do this".
+
+**What is an API (Application Programming Interface)?**
+It's a menu. Imagine a waiter (API) in a restaurant. You (React) look at the menu and order "Chicken" (Data). The waiter goes to the kitchen (Backend/DB), gets the food, and brings it to you. You don't know how it was cooked; you just use the API to get it.
+
+**What is MongoDB?**
+It's a NoSQL database. It saves data like JSON documents. It's very flexible. Instead of rigid tables (Excel style), it's like a messy folder of papers where each paper can have different information.
+
+**What is a Route?**
+A URL path, like `/login` or `/save-project`. It maps a URL to a function.
+
+**What is a Controller?**
+The function that runs when a route is hit. It controls what happens. "User asked for login? Okay, let me check the password and send back the result."
+
+**What is a Model?**
+The shape of your data. "A User MUST have an email and password." Mongoose models enforce these rules so you don't save garbage data.
+
+---
+
+## 6. Interview Preparation
+
+### "Tell me about your project." (The Pitch)
+> "I built a **Website Builder platform** similar to Wix. It's a full-stack MERN application where users can register, create their own websites using a drag-and-drop editor, and publish them to live subdomains. I used **React** for the dynamic interface, **Node/Express** for the backend API, and **MongoDB** to store user sites and component data. It features real-time saving and custom subdomain routing."
+
+### Common Interview Questions
+
+**Q: What was the most challenging part?**
+*A: "Building the execution logic for the Editor. Managing the state of the user's website design (the `canvasdata`) and saving it correctly to MongoDB so it looks exactly the same when published was tricky but fun."*
+
+**Q: How do you handle Authentication?**
+*A: "I used a custom backend controller (`checkuser`) to verify credentials. On the frontend, I also implemented Google OAuth for easy sign-in."*
+
+**Q: Why did you choose MERN?**
+*A: "Since it uses JavaScript everywhere (Frontend and Backend), it made development faster. MongoDB's JSON-like structure is perfect for storing complex website layout data which varies a lot."*
+
+**Q: How does the 'Publish' feature work?**
+*A: "When a user publishes, I save their layout configuration in the database associated with a unique subdomain string. In the frontend, I check `window.location.hostname`. If it matches a subdomain, I fetch that specific site's configuration and render it instead of the main app."*
